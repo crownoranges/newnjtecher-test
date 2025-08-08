@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>题库搜索</title>
+  <style>
+    :root {
+      /* 现代美观配色 */
+      --bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --panel: #ffffff;
+      --panel-hover: #fafbfc;
+      --muted: #6b7280;
+      --text: #111827;
+      --text-light: #374151;
+      --primary: #6366f1;
+      --primary-light: #818cf8;
+      --accent: #06d6a0;
+      --accent-light: #34d399;
+      --border: #e5e7eb;
+      --border-hover: #d1d5db;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+    
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 
+        'Helvetica Neue', Arial, 'Noto Sans', sans-serif, 'Apple Color Emoji', 
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+      color: var(--text);
+      background: 
+        radial-gradient(circle at 15% 30%, rgba(255, 119, 198, 0.4) 0%, transparent 60%),
+        radial-gradient(circle at 85% 20%, rgba(120, 219, 226, 0.4) 0%, transparent 60%),
+        radial-gradient(circle at 70% 70%, rgba(255, 206, 84, 0.35) 0%, transparent 55%),
+        radial-gradient(circle at 30% 80%, rgba(147, 51, 234, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 90% 90%, rgba(34, 197, 94, 0.25) 0%, transparent 45%),
+        radial-gradient(circle at 10% 90%, rgba(239, 68, 68, 0.25) 0%, transparent 45%),
+        radial-gradient(circle at 50% 10%, rgba(168, 85, 247, 0.3) 0%, transparent 50%),
+        conic-gradient(from 0deg at 50% 50%, 
+          rgba(99, 102, 241, 0.1) 0deg, 
+          rgba(236, 72, 153, 0.1) 60deg, 
+          rgba(14, 165, 233, 0.1) 120deg, 
+          rgba(34, 197, 94, 0.1) 180deg, 
+          rgba(251, 146, 60, 0.1) 240deg, 
+          rgba(168, 85, 247, 0.1) 300deg, 
+          rgba(99, 102, 241, 0.1) 360deg),
+        linear-gradient(135deg, 
+          rgba(99, 102, 241, 0.8) 0%, 
+          rgba(139, 92, 246, 0.8) 20%, 
+          rgba(236, 72, 153, 0.8) 40%, 
+          rgba(14, 165, 233, 0.8) 60%, 
+          rgba(34, 197, 94, 0.8) 80%, 
+          rgba(251, 146, 60, 0.8) 100%);
+      min-height: 100vh;
+      font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: 
+        url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="20" cy="20" r="1" fill="rgba(255,255,255,0.08)"/><circle cx="80" cy="40" r="0.5" fill="rgba(255,255,255,0.06)"/><circle cx="40" cy="80" r="1.5" fill="rgba(255,255,255,0.04)"/><circle cx="90" cy="90" r="0.8" fill="rgba(255,255,255,0.08)"/><circle cx="10" cy="60" r="1.2" fill="rgba(255,255,255,0.05)"/><circle cx="60" cy="30" r="0.7" fill="rgba(255,255,255,0.06)"/><circle cx="30" cy="50" r="1.1" fill="rgba(255,255,255,0.04)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>') repeat,
+        repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 2px,
+          rgba(255, 255, 255, 0.02) 2px,
+          rgba(255, 255, 255, 0.02) 4px
+        ),
+        repeating-linear-gradient(
+          -45deg,
+          transparent,
+          transparent 3px,
+          rgba(255, 255, 255, 0.015) 3px,
+          rgba(255, 255, 255, 0.015) 6px
+        );
+      pointer-events: none;
+      z-index: -1;
+      animation: float 25s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { 
+        transform: translateY(0px) rotate(0deg) scale(1); 
+        opacity: 1;
+      }
+      25% { 
+        transform: translateY(-8px) rotate(1deg) scale(1.02); 
+        opacity: 0.9;
+      }
+      50% { 
+        transform: translateY(0px) rotate(0deg) scale(1); 
+        opacity: 1;
+      }
+      75% { 
+        transform: translateY(8px) rotate(-1deg) scale(0.98); 
+        opacity: 0.95;
+      }
+    }
+    
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 32px 20px 64px;
+    }
+    
+    .header {
+      text-align: center;
+      margin-bottom: 48px;
+      padding: 24px 0;
+    }
+
+
+
+
+    
+
+    
+    h1 { 
+      font-size: 32px; 
+      font-weight: 700; 
+      margin: 0 0 8px; 
+      color: white;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .subtitle { 
+      color: rgba(255,255,255,0.9); 
+      font-size: 16px; 
+      margin: 0 0 16px;
+      font-weight: 400;
+    }
+
+    .university-info {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .university-tag {
+      background: rgba(255,255,255,0.15);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: rgba(255,255,255,0.9);
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      transition: all 0.3s ease;
+    }
+
+    .university-tag:hover {
+      background: rgba(255,255,255,0.2);
+      transform: translateY(-1px);
+    }
+
+    .top-links {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 10;
+    }
+
+    .social-links {
+      display: flex;
+      gap: 15px;
+    }
+
+    .document-links {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-top: 20px;
+      flex-wrap: wrap;
+    }
+
+    .social-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 25px;
+      text-decoration: none;
+      color: white;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .social-link:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .social-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .document-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 25px;
+      text-decoration: none;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+
+    .document-link:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(34, 197, 94, 0.4);
+      color: #22c55e;
+    }
+
+    .document-icon {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .qq-group:hover {
+      border-color: rgba(255, 204, 0, 0.5);
+      background: rgba(255, 204, 0, 0.1);
+      color: #ffcc00;
+    }
+
+    .qq-channel:hover {
+      border-color: rgba(0, 162, 255, 0.5);
+      background: rgba(0, 162, 255, 0.1);
+      color: #00a2ff;
+    }
+
+    .search-section {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 24px;
+      padding: 32px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-xl);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .search-wrap {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    
+    .search-box {
+      position: relative;
+      flex: 1;
+    }
+    
+    .search-input {
+      width: 100%;
+      padding: 16px 20px 16px 52px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      box-shadow: var(--shadow-sm);
+      transition: all .2s ease;
+      font-size: 16px;
+      font-weight: 400;
+    }
+    
+    .search-input:focus { 
+      border-color: var(--primary); 
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1), var(--shadow);
+      transform: translateY(-1px);
+    }
+    
+    .search-icon {
+      position: absolute; 
+      left: 18px; 
+      top: 50%; 
+      transform: translateY(-50%);
+      width: 20px; 
+      height: 20px; 
+      color: var(--muted);
+      transition: color .2s ease;
+    }
+    
+    .search-input:focus + .search-icon {
+      color: var(--primary);
+    }
+    
+    .clear-btn {
+      padding: 16px 24px;
+      border-radius: 16px;
+      border: 2px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      cursor: pointer;
+      transition: all .2s ease;
+      box-shadow: var(--shadow-sm);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    
+    .clear-btn:hover { 
+      background: var(--panel-hover);
+      border-color: var(--border-hover);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow);
+    }
+    
+    .clear-btn:active { 
+      transform: translateY(0);
+    }
+
+    .options { 
+      display: flex; 
+      align-items: center; 
+      gap: 20px; 
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    
+    .chip { 
+      font-size: 12px; 
+      color: var(--text-light); 
+      padding: 8px 16px; 
+      border: 1px solid var(--border); 
+      border-radius: 20px;
+      background: var(--panel-hover);
+      font-weight: 500;
+    }
+    
+    .switch { 
+      display: inline-flex; 
+      align-items: center; 
+      gap: 10px; 
+      font-size: 14px; 
+      color: var(--text-light);
+      font-weight: 500;
+    }
+    
+    .switch input { 
+      accent-color: var(--primary); 
+      width: 20px; 
+      height: 20px;
+      cursor: pointer;
+    }
+
+    .stats { 
+      display: flex; 
+      gap: 16px; 
+      flex-wrap: wrap;
+    }
+    
+    .stat { 
+      font-size: 13px; 
+      color: var(--text-light); 
+      padding: 10px 16px; 
+      border-radius: 12px; 
+      background: var(--panel-hover); 
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+
+    .results-section {
+      min-height: 200px;
+    }
+
+    .results { 
+      display: grid; 
+      gap: 16px;
+    }
+    
+    .card {
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      transition: all .2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+      opacity: 0;
+      transition: opacity .2s ease;
+    }
+    
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--border-hover);
+    }
+    
+    .card:hover::before {
+      opacity: 1;
+    }
+    
+    .card h3 { 
+      margin: 0 0 16px; 
+      font-size: 18px; 
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--text);
+    }
+
+    .question-content {
+      margin-top: 12px;
+      padding: 16px;
+      background: #f8fafc;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-light);
+      white-space: pre-wrap;
+    }
+
+    .answer-mark {
+      color: var(--accent);
+      background: rgba(6, 214, 160, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    
+    mark { 
+      background: rgba(99, 102, 241, 0.15); 
+      color: var(--primary); 
+      padding: 2px 4px; 
+      border-radius: 4px;
+      font-weight: 500;
+    }
+    
+    .badges { 
+      display: flex; 
+      gap: 12px; 
+      flex-wrap: wrap;
+    }
+    
+    .badge { 
+      font-size: 11px; 
+      color: var(--text-light); 
+      padding: 6px 12px; 
+      border-radius: 16px; 
+      border: 1px solid var(--border); 
+      background: var(--panel-hover);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .type-pill { 
+      display: inline-flex; 
+      align-items: center; 
+      gap: 6px; 
+      font-size: 13px; 
+      padding: 8px 16px; 
+      border-radius: 20px; 
+      margin-bottom: 12px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+    
+    .type-single { 
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      box-shadow: var(--shadow-sm);
+    }
+    
+    .type-multi { 
+      background: linear-gradient(135deg, #06d6a0 0%, #34d399 100%);
+      color: white;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 64px 32px;
+      color: var(--muted);
+    }
+
+    .empty-state-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .empty-state-text {
+      font-size: 16px;
+      font-weight: 500;
+    }
+    
+    .footer { 
+      margin-top: 48px; 
+      text-align: center;
+      font-weight: 400;
+    }
+
+    .footer-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255,255,255,0.9);
+      font-weight: 500;
+      font-size: 16px;
+    }
+
+    .footer-university-logo {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
+      filter: brightness(0) invert(1) opacity(0.9);
+    }
+
+    .footer-text {
+      color: rgba(255,255,255,0.7);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+      .container {
+        padding: 24px 16px 48px;
+      }
+      
+      .search-section {
+        padding: 24px 20px;
+        border-radius: 20px;
+      }
+      
+      .search-wrap {
+        flex-direction: column;
+      }
+      
+      .options {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      
+      h1 {
+        font-size: 28px;
+      }
+      
+      .card {
+        padding: 20px;
+      }
+
+
+
+      .university-info {
+        gap: 6px;
+      }
+
+      .university-tag {
+        font-size: 11px;
+        padding: 4px 8px;
+      }
+
+      .footer-logo {
+        font-size: 14px;
+      }
+
+      .footer-text {
+        font-size: 12px;
+      }
+
+      .top-links {
+        top: 15px;
+        right: 15px;
+        gap: 10px;
+      }
+
+      .social-links {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .document-links {
+        gap: 12px;
+        margin-top: 16px;
+      }
+
+      .social-link {
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+
+      .social-icon {
+        width: 16px;
+        height: 16px;
+      }
+
+      .document-link {
+        padding: 10px 16px;
+        font-size: 13px;
+      }
+
+      .document-icon {
+        width: 16px;
+        height: 16px;
+      }
+    }
+    
+    /* 基础复制防护：仅对结果区生效 */
+    .results.no-select { -webkit-user-select: none; user-select: none; }
+  </style>
+  <script>
+    // 工具：转义正则
+    function escapeRegExp(string) {
+      return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    // 高亮多个关键词
+    function highlightAll(text, terms) {
+      let highlighted = text;
+      for (const t of terms) {
+        if (!t) continue;
+        const re = new RegExp(escapeRegExp(t), 'gi');
+        highlighted = highlighted.replace(re, (m) => `<mark>${m}</mark>`);
+      }
+      return highlighted;
+    }
+
+    // 解析条目：基于“题型行/含题型的题干行”进行切分，避免把多题合并
+    function parseEntries(raw) {
+      const lines = raw.replace(/\r\n?/g, '\n').split('\n');
+      const entries = [];
+      let buf = [];
+      const isTypeLine = (s) => /^\s*(单选题|多选题|判断题)\s*$/.test(s);
+      const isInlineType = (s) => /(单选题|多选题|判断题)/.test(s) && /[)）]/.test(s);
+
+      const pushBuf = () => {
+        const text = buf.join('\n').trim();
+        if (text) entries.push({ id: entries.length + 1, raw: text });
+        buf = [];
+      };
+
+      for (let rawLine of lines) {
+        const line = rawLine.replace(/\s+$/g, '');
+        if ((isTypeLine(line) || isInlineType(line)) && buf.length) {
+          pushBuf();
+        }
+        buf.push(line);
+      }
+      pushBuf();
+      return entries;
+    }
+
+    // 去除序号与异常字符，整理格式
+    function stripWeirdChars(s) {
+      return s.replace(/[\u200b\u200c\u200d\u200e\u200f\ufeff]/g, '');
+    }
+
+    function normalizeRawData(raw) {
+      const lines = raw.replace(/\r\n?/g, '\n').split('\n');
+      const cleaned = [];
+      for (let line of lines) {
+        let s = stripWeirdChars(line).replace(/\s+$/g, '');
+        // 跳过纯编号行：01/50、9/50、12、9 等
+        if (/^\s*\d{1,3}\s*\/\s*\d{1,3}\s*$/.test(s)) continue;
+        if (/^\s*\d{1,3}\s*[\/\.．、]?\s*$/.test(s)) continue;
+        // 去掉行首编号前缀：如“12  问题…”、“12. 问题…”、“（12） 问题…”
+        s = s.replace(/^\s*(?:[（(]?\d{1,3}[）)]|\d{1,3})\s*[\/\.．、]?\s+/, '');
+        // 再次去掉偶发的编号粘连
+        s = s.replace(/^\s*\d{1,3}\s+/, '');
+        cleaned.push(s);
+      }
+      // 合并多余空行
+      return cleaned.join('\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
+
+    // 合并被错误拆分的“孤立答案”块（如“对/错/留校察看”等）
+    function mergeOrphanAnswers(entries) {
+      const out = [];
+      const isShortAnswer = (s) => /^(对|错|警告|严重警告|记过|留校察看|开除学籍)\s*$/m.test(s.trim());
+      for (const e of entries) {
+        if (out.length > 0 && isShortAnswer(e.raw) && e.raw.split(/\n/).length <= 2) {
+          out[out.length - 1].raw += '\n' + e.raw.trim();
+        } else {
+          out.push({ ...e });
+        }
+      }
+      return out.map((e, i) => ({ id: i + 1, raw: e.raw }));
+    }
+
+    // 简要标题：跳过类型行，清理编号与分值
+    function buildTitle(raw) {
+      const lines = raw.split(/\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length === 0) return '题目';
+      let first = lines[0];
+      if (/^(单选题|多选题|判断题)/.test(first) && lines.length > 1) {
+        first = lines[1];
+      }
+      first = first
+        .replace(/^\s*\[\d+分\]\s*/, '')
+        .replace(/^\s*[\d一二三四五六七八九十]+\s*[\/\.．、]?\s*/, '');
+      return first.slice(0, 80);
+    }
+
+    // 简单标注：是否包含答案线索
+    function detectBadges(raw) {
+      const badges = [];
+      if (/\[[xX]\]/.test(raw)) badges.push('多选/答案标注');
+      if (/\b对\b|\b错\b/.test(raw)) badges.push('判断题');
+      if (/\b警告\b|\b严重警告\b|\b记过\b|\b留校察看\b|\b开除学籍\b/.test(raw)) badges.push('处分相关');
+      return badges;
+    }
+
+    // 题型识别：单选/多选（优先识别“多选题”，否则识别“单选题”）
+    function detectType(raw) {
+      if (/多选题/.test(raw)) return '多选';
+      if (/单选题/.test(raw)) return '单选';
+      return '';
+    }
+
+    // 生成片段，避免展示全文
+    function createSnippet(raw, terms, opts = { pre: 60, post: 120, maxLen: 220 }) {
+      const lower = raw.toLowerCase();
+      let firstIdx = -1;
+      for (const t of terms) {
+        const idx = lower.indexOf((t || '').toLowerCase());
+        if (idx !== -1) firstIdx = (firstIdx === -1) ? idx : Math.min(firstIdx, idx);
+      }
+      if (firstIdx === -1) {
+        // 无检索词时仅给出开头摘要
+        const s = raw.slice(0, opts.maxLen);
+        return s + (raw.length > s.length ? ' …' : '');
+      }
+      const start = Math.max(0, firstIdx - opts.pre);
+      const end = Math.min(raw.length, firstIdx + opts.post);
+      let snippet = raw.slice(start, end);
+      if (start > 0) snippet = '… ' + snippet;
+      if (end < raw.length) snippet = snippet + ' …';
+      // 粗裁剪到最大长度
+      if (snippet.length > opts.maxLen) snippet = snippet.slice(0, opts.maxLen) + ' …';
+      return snippet;
+    }
+
+    // 主逻辑
+    document.addEventListener('DOMContentLoaded', () => {
+      const raw = `01/50
+单选题
+[1分] 学生因考试作弊可以给予警告处分。
+错
+
+02/50
+多选题
+[3分] 违反考试纪律的处分措施包括哪些？
+警告
+严重警告
+
+03/50
+单选题
+[2分] 累计旷课达10学时的学生应受到何种处分？
+警告
+
+04/50
+单选题
+[1分] 学生擅自离校外出连续两周以上按自动退学处理。
+对
+
+
+05/50
+多选题
+[3分] 故意损坏学校财物的处分措施包括哪些？
+严重警告
+记过
+留校察看
+
+06/50
+多选题
+[3分] 传播非法文字、音频、视频资料的处分措施包括哪些？
+警告
+严重警告
+记过
+留校察看
+
+07/50
+单选题
+[3分] 累计旷课达30学时将被给予记过处分。
+对
+
+08/50
+多选题
+[3分] 未经批准在校园内制作、张贴、悬挂、散发宣传品的，视情节给予什么处分？
+警告
+严重警告
+记过
+留校察看
+
+9/50
+单选题
+[2分] 学生组织未经批准举办大型集会活动，应受到何种处分？
+留校察看
+
+10/50
+单选题
+[2分] 伪造证件、印章等行为，情节严重的应受到何种处分？
+开除学籍
+
+
+
+11/50
+多选题
+[3分] 以下哪些是南京工业大学制定学生纪律处分解除规定的主要目的是（）。
+落实立德树人根本任务
+促进学生全面发展
+
+12/50
+单选题
+[1分] 未经批准擅自离校外出三天以上（含三天）的将被给予严重警告处分。
+对
+
+13/50
+多选题
+[3分] 解除处分需具备的条件包括（）。
+处分期限已满
+主动接受教育和指导
+对错误认识深刻
+积极向上表现
+
+
+14/50
+单选题
+[2分] 擅自改变住宿地点的学生应受到何种处分？
+警告
+
+15/50
+多选题
+[3分] 解除处分的程序包括（）。
+个人申请
+班级评定
+学院审核
+学校审定
+
+16/50
+单选题
+[1分] 学生擅自离校外出可视情节给予警告处分。
+对
+
+17/50
+单选题
+[2分] 在宿舍内私接电源，情节严重的应受到何种处分？
+严重警告
+18/50
+多选题
+[3分] 学生解除处分后，可以恢复参与以下哪些评定资格（）。
+奖学金
+助学金
+荣誉称号
+
+19/50
+单选题
+[2分] 以不正当手段获得学术奖励的学生应受到何种处分？
+留校察看
+
+20/50
+多选题
+[3分] 处分解除程序中班级评议小组的评议意见应由哪些人参与（）。
+辅导员
+学生代表
+
+
+
+21/50
+单选题
+[2分] 泄露学校保密信息的学生，情节非常严重的应受到何种处分？
+开除学籍
+
+22/50
+多选题
+[3分] 学生在处分期限内表现积极向上应包括（）。
+遵守校纪校规
+主动参加公益活动
+积极参与班级事务
+获得优良成绩
+
+23/50
+单选题
+[2分] 在校内使用违禁电器的学生，应受到何种处分以上？
+警告
+24/50
+单选题
+[2分] 代替他人考试的学生应受到何种处分？
+开除学籍
+25/50
+多选题
+[3分] 学校的处分解除决定书由学生所在学院负责送达，以下哪些形式为正确的送达方式（）。
+书面通知
+电子邮件通知
+
+26/50
+单选题
+[2分] 非法下载和传播受版权保护的内容应受到何种处分？
+记过
+
+27/50
+单选题
+[1分] 在考试中使用手机查资料不会被视为作弊。
+错
+
+28/50
+多选题
+[3分] 对错误认识深刻、主动接受教育和指导的学生可申请解除处分，以下哪些行为可体现这些要求（）。
+参加校内外志愿服务
+定期向辅导员汇报思想
+遵守学校各项规章制度
+
+29/50
+单选题
+[1分] 学生旷课10学时会被给予警告处分。
+对
+
+30/50
+单选题
+[1分] 学生擅自离校外出连续一周会被给予记过处分。
+对
+
+31/50
+多选题
+[3分] 学生解除处分申请表需由以下哪些人签署（）。
+学生本人
+辅导员
+学院领导
+
+32/50
+单选题
+[1分] 未经批准在校园内举行集会将被给予警告处分。
+对
+
+33/50
+单选题
+[1分] 违反考试纪律的行为，情节严重的会被给予严重警告处分。
+对
+
+34/50
+单选题
+[2分] 学生在校内酗酒滋事的应受到何种处分以上？
+警告
+35/50
+单选题
+[1分] 学生可以在宿舍内随意举行聚会。
+错
+
+36/50
+多选题
+[3分] 以下哪些行为属于考试违纪行为？
+将试卷带出考场
+携带规定以外的物品如手机进入考座但未使用
+在考试过程中旁窥、交头接耳
+恶意污损试卷
+
+37/50
+多选题
+[3分] 以下哪些行为属于一般作弊行为？
+使用手机的存储功能
+监考人员发现考座桌面上有与考试科目有关的字迹但考生未事先报告的
+伪造证件参加考试
+在答卷上填写与本人身份不符的姓名
+
+38/50
+单选题
+[2分] 在校园内燃放烟花爆竹的学生应受到何种处分以上？
+警告
+
+39/50
+单选题
+[2分] 学生在图书馆内喧哗打闹应受到何种处分？
+警告
+
+40/50
+单选题
+[2分] 以虚假理由请假或申请补考的学生应受到何种处分？
+严重警告
+
+41/50
+单选题
+[2分] 通过不正当手段获取课程成绩的学生应受到何种处分？
+
+留校察看
+
+
+42/50
+单选题
+[2分] 盗用他人校园卡消费500元以上1000元以下的应受到何种处分？
+记过
+
+43/50
+单选题
+[2分] 在宿舍内进行赌博活动应受到何种处分？
+严重警告
+
+44/50
+单选题
+[2分] 参与非法集资活动的学生应受到何种处分？
+留校察看
+
+45/50
+单选题
+[1分] 解除处分的申请条件包括处分期限已满和改正错误决心大。
+对
+
+46/50
+单选题
+[1分] 学院党政联席会议对解除处分的申请进行讨论并形成书面意见。
+对
+
+47/50
+单选题
+[2分] 受到开除学籍处分的学生（）。
+不能申请解除处分
+
+48/50
+单选题
+[2分] 对于拒不悔改的学生，处分是否解除？（）
+不予解除
+
+49/50
+单选题
+[1分] 学生在处分期限内每3个月提交书面思想汇报的主要内容应包括对错误的认识和反思、改正措施的实施情况和未来的改进计划。
+对
+50/50
+单选题
+[1分] 考试违纪或作弊者，成绩无效，但可以参加补考。
+对
+2   违反学术道德规范的处分措施包括哪些？ (多选题) (3分)
+C.记过
+D.开除学籍
+4   盗用他人IP地址、用户账号的处分措施包括哪些？ (多选题) (3分)
+A.警告
+B.严重警告
+C.记过
+D.留校察看
+6   累计旷课达30学时将被给予记过处分。 (单选题) (1分)
+A.对
+B.错
+7   组织、参加非法宗教、迷信活动的处分措施包括哪些？ (多选题) (3分)
+A.警告
+B.严重警告
+C.记过
+D.留校察看
+8   违反学术道德规范将被给予警告处分。 (单选题) (1分)
+B.错
+9   在校外打架斗殴，情节较轻的学生应受到何种处分？ (单选题) (2分)
+A.警告
+10   毁损学校信息网络设备，影响严重的应受到何种处分？ (单选题) (2分)
+C.留校察看
+
+13   违反实验室安全规范和管理规定的，按校规校纪给予处分。 (单选题) (1分)
+B.错
+14   在宿舍内私接电源，情节严重的应受到何种处分？ (单选题) (2分)
+C.严重警告
+16   以下哪些属于需要学院审核的解除处分类型（）。 (多选题) (3分)
+A.警告
+B.严重警告
+C.记过
+D.留校察看
+
+19   学生可以随意离校外出不受限制。 (单选题) (1分)
+B.错
+26   解除处分的学院审核程序中应包括（）。 (多选题) (3分)
+A.辅导员意见
+B.班级评议意见
+C.学院党政联席会议讨论
+D.学院领导签署意见
+27   解除处分后，学生的奖学金、助学金和荣誉称号评定资格恢复的条件是（）。 (多选题) (3分)
+A.处分解除后表现良好
+B.无新的违纪行为
+28   参与非法传销活动的学生，情节严重的应受到何种处分？ (单选题) (2分)
+D.留校察看
+31   解除处分的程序包括个人申请、班级评议、辅导员鉴定、学院审核、学校审定和决定送达。 (单选题) (1分)
+A.对
+33   受处分学生提出解除处分申请时需附交相关证明材料。 (单选题) (1分)
+A.对
+34   学生在课堂上故意捣乱应受到何种处分？ (单选题) (2分)
+A.警告
+35   损毁学校绿化设施的学生应受到何种处分以上？ (单选题) (2分)
+A.警告
+37   解除处分的决定由学生工作处备案。 (单选题) (1分)
+A.对
+38   学生在课堂上玩手机应受到何种处分？ (单选题) (2分)
+A.警告
+39   学生在处分期限内受到新处分，其处分期限最长不超过24个月。 (单选题) (1分)
+A.对
+40   处分解除程序中的班级评议小组评议由班主任组织。 (单选题) (1分)
+B.错
+41   受处分学生提出解除处分的申请，需具备以下条件，除外（）。 (单选题) (2分)
+B.提供虚假材料
+42   学院党政联席会议对解除处分的申请进行讨论并形成书面意见。 (单选题) (1分)
+A.对
+43   学校的处分解除决定书由学生所在学院负责送达学生本人。 (单选题) (1分)
+A.对
+44   学生提出解除处分申请时需附交的材料是（）。 (单选题) (2分)
+C.相关证明材料
+45   受到严重警告处分的学生，其处分期限为（）个月。 (单选题) (2分)
+B.6
+46   学生解除处分申请表需由学生本人、辅导员和学院领导签署。 (单选题) (1分)
+A.对
+47   学生在处分期限内表现积极向上，应每3个月提交（）1份。 (单选题) (2分)
+B.思想汇报
+49   学生在处分期限内受到新处分的，其处分期限最长不超过（）。 (单选题) (2分)
+C.24个月
+ 盗用他人IP地址的学生，情节非常严重时应受到何种处分？ (单选题) (2分)
+D.开除学籍
+8   故意制作、传播计算机病毒的处分措施包括哪些？ (多选题) (3分)
+A.警告
+B.严重警告
+C.记过
+D.留校察看
+11   受处分学生在处分期内需提交的书面思想汇报应包括（）。 (多选题) (3分)
+A.个人思想总结
+B.对错误的反思
+C.改正措施
+26   学生工作处负责解释的内容包括（）。 (多选题) (3分)
+A.学生纪律处分解除规定
+B.解除处分的具体操作程序
+C.处分解除后的恢复资格
+27   学生发表不实言论，造成不良影响的应受到何种处分？ (单选题) (2分)
+C.严重警告
+33   南京工业大学学生纪律处分解除规定适用于所有学生。 (单选题) (1分
+B.错
+35   受警告处分的学生可以在处分期满3个月后申请解除处分。 (单选题) (1分)
+B.错
+5   学生在校内外偷窃行为，价值在1000元以上的应受到何种处分？ (单选题) (2分)
+D.留校察看
+解除处分申请需提交的材料包括（）。 (多选题) (3分)
+A.解除申请表
+B.相关证明材料
+D.思想汇报
+4   剽窃他人研究成果的学生应受到何种处分以上？ (单选题) (2分)
+B.记过
+7   未经批准擅自离校外出三天以上（含三天）的，给予什么处分？ (多选题) (3分)
+A.警告
+B.严重警告
+8   在校外打架斗殴，情节较轻的学生应受到何种处分？ (单选题) (2分)
+B.记过
+21   以下哪些处分的解除需报学生工作处备案（）。 (多选题) (3分)
+A.警告
+B.严重警告
+C.记过
+D.留校察看
+22   学生组织未经批准的募捐活动应受到何种处分？ (单选题) (2分)
+C.严重警告
+26   擅自举办校内讲座，造成不良影响的应受到何种处分？ (单选题) (2分)
+C.严重警告
+28   在校期间参与非法集资活动会被给予留校察看处分。 (单选题) (1分)
+A.对
+32   在校园内散发未经批准的宣传资料应受到何种处分？ (单选题) (2分)
+C.严重警告
+34   学生私自拆卸或改装宿舍内电器设备应受到何种处分？ (单选题) (2分)
+C.严重警告
+39   解除处分的相关材料应由学生所在学院建档并归入学校文书档案和本人档案。 (单选题) (1分)
+B.错
+36   学生在处分期限内不需要提交任何书面材料。 (单选题) (1分)
+B.错
+35   未经许可，学生擅自离校外出超过一周应受到何种处分？ (单选题) (2分)
+B.记过
+33   以下哪些行为属于严重作弊行为？ (多选题) (3分)（题目有问题）
+A.代替考生参加考试
+B.使用通讯工具作弊
+C.组织团伙作弊
+41   解除处分后，学生可以立即申请奖学金。 (单选题) (1分)
+B.错
+43   受到留校察看处分的学生其处分期限为12个月。 (单选题) (1分)
+A.对
+45   对于拒不悔改的学生，处分可以视情况而定是否解除。 (单选题) (1分)
+B.错
+1   学生在考试中有代替他人考试的行为将被开除学籍。 (单选题) (1分)
+A.对
+ 学生组织未经批准举办大型集会活动，应受到何种处分？ (单选题) (2分)
+C.留校察看
+12   故意损坏学校财物的行为将被给予警告处分。 (单选题) (1分)
+B.错
+9   学生在校外租房居住，未向学校报告的应受到何种处分？ (单选题) (2分)
+A.警告
+34   受到开除学籍处分的学生不能申请解除处分。 (单选题) (1分)
+A.对
+45   在处分期限内受到新处分的学生，其处分期限是原处分尚未执行的期限与新处分期限之和，但最长不超过（）个月。 (单选题) (2分)
+C.24
+46   受到记过处分的学生，其处分期限为9个月。 (单选题) (1分)
+B.错
+47   处分解除的决定由学生所在学院负责送达。 (单选题) (1分)
+A.对
+49   学校审定处分解除的过程中涉及学生工作处和学院党政联席会议。 (单选题) (1分)
+A.对
+50   学生解除处分申请时必须提交家庭经济状况证明。 (单选题) (1分)
+B.错
+​1  学生因考试作弊可以给予警告处分。 (单选题) (1分)
+[ ] A.对
+[x] B.错
+​
+​2   违反考试纪律的处分措施包括哪些？ (多选题) (3分)
+[x] A.警告
+[x] B.严重警告
+[ ] C.记过
+[x] D.开除学籍
+​
+​3   考试作弊的学生应受到何种处分以上？ (单选题) (2分)
+[ ] A.警告
+[x] B.记过
+[ ] C.留校察看
+[ ] D.开除学籍
+​
+​4   违反学术道德规范的处分措施包括哪些？ (多选题) (3分)
+[ ] A.警告
+[ ] B.严重警告
+[x] C.记过
+[x] D.开除学籍
+​
+​5   故意损坏学校财物的处分措施包括哪些？ (多选题) (3分)
+[ ] A.警告
+[x] B.严重警告
+[x] C.记过
+[x] D.留校察看
+​
+​6   剽窃他人研究成果的学生应受到何种处分以上？ (单选题) (2分)
+[ ] A.警告
+[x] B.记过
+[ ] C.留校察看
+[ ] D.开除学籍
+​
+​7   盗用他人IP地址、用户账号的处分措施包括哪些？ (多选题) (3分)
+[x] A.警告
+[x] B.严重警告
+[x] C.记过
+[x] D.留校察看
+​
+​8   参与赌博首次的学生应受到何种处分？ (单选题) (2分)
+[ ] A.警告
+[x] B.记过
+[ ] C.留校察看
+[ ] D.开除学籍
+​
+​9   未经批准在校园内制作、张贴、悬挂、散发宣传品的，视情节给予什么处分？ (多选题) (3分)
+[x] A.警告
+[x] B.严重警告
+[x] C.记过
+[x] D.留校察看
+​
+​10   学生在校园内可以未经批准制作、张贴宣传品。 (单选题) (1分)
+[ ] A.对
+[x] B.错
+​
+​11   学生在校内公共场所喧哗扰乱秩序，应受到何种处分？ (单选题) (2分)
+[x] A.警告
+[ ] B.记过
+[ ] C.留校察看
+[ ] D.开除学籍
+​
+​12   违反学术道德规范将被给予警告处分。 (单选题) (1分)
+[ ] A.对
+[x] B.错
+​
+​
+​13   故意损坏学校财物的行为将被给予警告处分。 (单选题) (1分)
+[ ] A.对
+[x] B.错
+​
+​14   伪造证件、印章等行为，情节严重的应受到何种处分？ (单选题) (2分)
+[ ] A.警告
+[ ] B.记过
+[ ] C.留校察看
+[x] D.开除学籍
+​
+​15   未经批准擅自离校外出三天以上（含三天）的将被给予严重警告处分。 (单选题) (1分)
+[x] A.对
+[ ] B.错
+​
+​16   解除处分需具备的条件包括（）。 (多选题) (3分)
+[x] A.处分期限已满
+[x] B.主动接受教育和指导
+[x] C.对错误认识深刻
+[x] D.积极向上表现
+​
+​17   在校外打架斗殴，情节较轻的学生应受到何种处分？ (单选题) (2分)
+[ ] A.警告
+[x] B.记过
+[ ] C.严重警告
+[ ] D.留校察看
+​
+​18   学生擅自离校外出可视情节给予警告处分。 (单选题) (1分)
+[x] A.对
+[ ] B.错
+​
+​19   毁损学校信息网络设备，影响严重的应受到何种处分？ (单选题) (2分)
+[ ] A.警告
+[ ] B.记过
+[ ] C.留校察看
+[x] D.开除学籍
+​
+​20   违反实验室安全规范和管理规定的，按校规校纪给予处分。 (单选题) (1分)
+[ ] A.对
+[x] B.错
+​
+​21   处分解除程序中班级评议小组的评议意见应由哪些人参与（）。 (多选题) (3分)
+[x] A.辅导员
+[ ] B.班主任
+[ ] C.学院领导
+[x] D.学生代表
+​
+​22   学生在处分期限内表现积极向上应包括（）。 (多选题) (3分)
+[x] A.遵守校纪校规
+[x] B.主动参加公益活动
+[x] C.积极参与班级事务
+[x] D.获得优良成绩
+​
+​23   学校的处分解除决定书由学生所在学院负责送达，以下哪些形式为正确的送达方式（）。 (多选题) (3分)
+[x] A.书面通知
+[ ] B.口头通知
+[ ] C.电话通知
+[x] D.电子邮件通知
+​
+​24   盗用他人IP地址的行为，情节较轻的会被给予警告处分。 (单选题) (1分)
+[x] A.对
+[ ] B.错
+​
+​25   非法下载和传播受版权保护的内容应受到何种处分？ (单选题) (2分)
+[ ] A.警告
+[x] B.记过
+[ ] C.严重警告
+[ ] D.留校察看
+​
+​26   学生工作处负责解释的内容包括（）。 (多选题) (3分)
+[x] A.学生纪律处分解除规定
+[x] B.解除处分的具体操作程序
+[x] C.处分解除后的恢复资格
+[ ] D.学生个人档案的管理
+​
+​27   学生解除处分申请表需由以下哪些人签署（）。 (多选题) (3分)
+[x] A.学生本人
+[x] B.辅导员
+[ ] C.班主任
+[x] D.学院领导
+​
+​28   解除处分的学院审核程序中应包括（）。 (多选题) (3分)
+[x] A.辅导员意见
+[x] B.班级评议意见
+[x] C.学院党政联席会议讨论
+[x] D.学院领导签署意见
+​
+​29   以下哪些行为属于考试违纪行为？ (多选题) (3分)
+[x] A.将试卷带出考场
+[x] B.携带规定以外的物品如手机进入考座但未使用
+[x] C.在考试过程中旁窥、交头接耳
+[x] D.恶意污损试卷
+​
+​30   以下哪些行为属于一般作弊行为？ (多选题) (3分)
+[x] A.使用手机的存储功能
+[x] B.监考人员发现考座桌面上有与考试科目有关的字迹但考生未事先报告的
+[x] C.伪造证件参加考试
+[x] D.在答卷上填写与本人身份不符的姓名
+​
+​31   以下哪些行为属于严重作弊行为？ (多选题) (3分)
+[x] A.代替考生参加考试
+[x] B.使用通讯工具作弊
+[x] C.组织团伙作弊
+[ ] D.此项不选
+​
+​32   未经许可，学生擅自离校外出超过一周应受到何种处分？ (单选题) (2分)
+[ ] A.警告
+[x] B.记过
+[ ] C.严重警告
+[ ] D.留校察看
+​
+​33   在宿舍内进行商业活动应受到何种处分？ (单选题) (2分)
+[ ] A.警告
+[ ] B.记过
+[x] C.严重警告
+[ ] D.留校察看
+​
+​34   学生在处分期限内不需要提交任何书面材料。 (单选题) (1分)
+[ ] A.对
+[x] B.错
+​
+​35   解除处分的程序包括个人申请、班级评议、辅导员鉴定、学院审核、学校审定和决定送达。 (单选题) (1分)
+[x] A.对
+[ ] B.错
+​
+​36   学生在处分期限内每3个月需提交一份书面思想汇报。 (单选题) (1分)
+[x] A.对
+[ ] B.错
+​
+​37   损毁学校绿化设施的学生应受到何种处分以上？ (单选题) (2分)
+[x] A.警告
+[ ] B.记过
+[ ] C.严重警告
+[ ] D.留校察看
+​
+​38   学生在校外参与非法活动应受到何种处分？ (单选题) (2分)
+[ ] A.警告
+[ ] B.记过
+[ ] C.严重警告
+[x] D.留校察看
+​
+​39   参与非法集资活动的学生应受到何种处分？ (单选题) (2分)
+[ ] A.警告
+[ ] B.记过
+[ ] C.严重警告
+[x] D.留校察看
+​
+​40   处分解除是指学生因违纪受到纪律处分后，认错态度好、改正错误决心大，在处分期限内（），按规定程序做出解除处分的行为。 (单选题) (2分)
+[x] A.遵守校纪校规
+[ ] B.参加学校活动
+[ ] C.获得奖学金
+[ ] D.积极参与劳动
+​
+​41   学生在处分期限内受到新处分，其处分期限最长不超过24个月。 (单选题) (1分)
+[x] A.对
+[ ] B.错
+​
+​42   学生在处分期限内受到新处分的，其处分期限最长不超过（）个月。 (单选题) (2分)
+[ ] A.12
+[ ] B.18
+[x] C.24
+[ ] D.36
+​
+​43   受到开除学籍处分的学生（）。 (单选题) (2分)
+[ ] A.可以申请解除处分
+[x] B.不能申请解除处分
+[ ] C.需要特别审批
+[ ] D.视具体情况而定
+​
+​44   学校的处分解除决定书由学生所在学院负责送达学生本人。 (单选题) (1分)
+[x] A.对
+[ ] B.错
+​
+​45   受到严重警告处分的学生，其处分期限为（）个月。 (单选题) (2分)
+[ ] A.3
+[x] B.6
+[ ] C.9
+[ ] D.12
+​
+​46   对于拒不悔改的学生，处分是否解除？（） (单选题) (2分)
+[ ] A.可以解除
+[x] B.不予解除
+[ ] C.需要特别审批
+[ ] D.视情况而定
+​
+​47   学生在处分期限内每3个月提交书面思想汇报的主要内容应包括对错误的认识和反思、改正措施的实施情况和未来的改进计划。 (单选题) (1分)
+[x] A.对
+[ ] B.错
+​
+​48   未经批准不参加考试或考试迟到超过规定时间者，成绩单上记载为（） (单选题) (2分)
+[ ] A.合格
+[ ] B.不合格
+[x] C.旷考
+[ ] D.缺考
+​
+​49   考试违纪或作弊者，成绩无效，但可以参加补考。 (单选题) (1分)
+[ ] A.对
+[x] B.错
+​
+​50   考试违纪者，成绩单上记载为（） (单选题) (2分)
+[ ] A.不合格
+[x] B.违纪
+[ ] C.缺考
+[ ] D.作弊
+​
+​51学生在处分期限内受到新处分的，其处分期限最长不超过（）。
+[ ] 12个月
+[ ] 18个月
+[x] 24个月
+[ ] 36个月
+​
+​52 受到记过处分的学生，其处分期限为9个月。
+[ ] 对
+[x] 错
+​
+​53学生在校外参与非法活动应受到何种处分？
+[ ] 警告
+[ ] 记过
+[ ] 严重警告
+[x] 留校察看
+​
+​54参与非法集资活动的学生应受到何种处分？
+[ ] 警告
+[ ] 记过
+[ ] 严重警告
+[x] 留校察看
+​
+​
+​55学校解除处分决定需报校长备案。
+[ ] 对
+[x] 错
+​
+​56学生在图书馆内喧哗打闹应受到何种处分？
+[x] 警告
+[ ] 记过
+[ ] 严重警告
+[ ] 留校察看
+​
+​57 以虚假理由请假或申请补考的学生应受到何种处分？
+[ ] 警告
+[ ] 记过
+[x] 严重警告
+[ ] 留校察看
+​
+​58 未经允许在校园内进行宗教活动的学生应受到何种处分？
+[ ] 警告
+[ ] 记过
+[x] 严重警告
+[ ] 留校察看
+​
+​59以不正当手段获得学术奖励的学生应受到何种处分？
+[ ] 警告
+[ ] 记过
+[ ] 严重警告
+[x] 留校察看
+​
+​
+​62南京工业大学学生纪律处分解除规定适用于所有学生。
+[ ] 对
+[x] 错
+​
+​63在宿舍内进行商业活动应受到何种处分？
+[ ] 警告
+[ ] 记过
+[x] 严重警告
+[ ] 留校察看
+​
+​64 学生在校内酗酒滋事的应受到何种处分以上？
+[x] 警告
+[ ] 记过
+[ ] 严重警告
+[ ] 留校察看
+​
+​65在校园内散发未经批准的宣传资料应受到何种处分？
+[ ] 警告
+[ ] 记过
+[x] 严重警告
+[ ] 留校察看
+​
+​66对错误认识深刻、主动接受教育和指导的学生可申请解除处分，以下哪些行为可体现这些要求（）。
+[x] 参加校内外志愿服务
+[x] 定期向辅导员汇报思想
+[x] 积极参与课堂讨论
+[x] 遵守学校各项规章制度
+​
+​67 学生发表不实言论，造成不良影响的应受到何种处分？
+[ ] 警告
+[ ] 记过
+[x] 严重警告
+[ ] 留校察看
+​
+​68以下哪些属于需要学院审核的解除处分类型（）。
+[x] 警告
+[x] 严重警告
+[x] 记过
+[x] 留校察看
+​
+​69在校内使用违禁电器的学生，应受到何种处分以上？
+[x] 警告
+[ ] 记过
+[ ] 严重警告
+[ ] 留校察看
+​
+​70 学生解除处分后，可以恢复参与以下哪些评定资格（）。
+[x] 奖学金
+[x] 助学金
+[x] 荣誉称号
+[x] 校内竞赛
+​
+​[2分] 学生组织未经批准举办大型集会活动，应受到何种处分？
+[ ] 警告
+[ ] 记过
+[x] 留校察看
+[ ] 开除学籍
+​
+​9
+​/50
+​多选题
+​[3分] 未经批准擅自离校外出三天以上（含三天）的，给予什么处分？
+[x] 警告
+[x] 严重警告
+[ ] 记过
+[ ] 留校察看`;
+
+      const cleanedRaw = normalizeRawData(raw);
+      const entries0 = parseEntries(cleanedRaw);
+      const entries = mergeOrphanAnswers(entries0);
+
+      const data = { entries };
+      const dom = {
+        input: document.getElementById('q'),
+        modeAny: document.getElementById('mode-any'),
+        countAll: document.getElementById('count-all'),
+        countHits: document.getElementById('count-hits'),
+        results: document.getElementById('results'),
+        clearBtn: document.getElementById('clear-btn'),
+      };
+
+      dom.countAll.textContent = String(data.entries.length);
+
+      function doSearch() {
+        const query = dom.input.value.trim();
+        const terms = query.split(/\s+/).filter(Boolean);
+        const matchAny = dom.modeAny.checked;
+
+        // 如果用户没有输入关键词，不显示任何题目
+        if (terms.length === 0) {
+          dom.countHits.textContent = '0';
+          renderResults([], terms);
+          return;
+        }
+
+        const matched = data.entries.filter((e) => {
+          const hay = e.raw;
+          if (matchAny) {
+            return terms.some(t => hay.toLowerCase().includes(t.toLowerCase()));
+          } else {
+            return terms.every(t => hay.toLowerCase().includes(t.toLowerCase()));
+          }
+        });
+
+        dom.countHits.textContent = String(matched.length);
+        renderResults(matched, terms);
+      }
+
+      function renderResults(list, terms) {
+        dom.results.innerHTML = '';
+        
+        if (list.length === 0 && terms.length > 0) {
+          const emptyState = document.createElement('div');
+          emptyState.className = 'empty-state';
+          emptyState.innerHTML = `
+            <div class="empty-state-icon">🔍</div>
+            <div class="empty-state-text">未找到匹配的题目</div>
+          `;
+          dom.results.appendChild(emptyState);
+          return;
+        }
+        
+        const frag = document.createDocumentFragment();
+        list.forEach((e) => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          
+          const t = detectType(e.raw);
+          if (t) {
+            const typeEl = document.createElement('span');
+            typeEl.className = 'type-pill ' + (t === '多选' ? 'type-multi' : 'type-single');
+            typeEl.textContent = t + '题';
+            card.appendChild(typeEl);
+          }
+          
+          const title = document.createElement('h3');
+          title.innerHTML = highlightAll(buildTitle(e.raw) || '题目', terms);
+          card.appendChild(title);
+
+          // 添加完整的题目内容和答案
+          const contentEl = document.createElement('div');
+          contentEl.className = 'question-content';
+          const snippet = createSnippet(e.raw, terms, { pre: 100, post: 300, maxLen: 500 });
+          contentEl.innerHTML = highlightAll(snippet, terms)
+            .replace(/(^|\n)(\s*\[[xX]\].*)/g, '$1<strong class="answer-mark">$2</strong>')
+            .replace(/(^|\n)(\s*[对错]\s*$)/gm, '$1<strong class="answer-mark">$2</strong>')
+            .replace(/(^|\n)(\s*(警告|严重警告|记过|留校察看|开除学籍)\s*$)/gm, '$1<strong class="answer-mark">$2</strong>');
+          card.appendChild(contentEl);
+
+          const badgesWrap = document.createElement('div');
+          badgesWrap.className = 'badges';
+          detectBadges(e.raw).forEach((b) => {
+            const s = document.createElement('span');
+            s.className = 'badge';
+            s.textContent = b;
+            badgesWrap.appendChild(s);
+          });
+          if (badgesWrap.childElementCount) card.appendChild(badgesWrap);
+
+          frag.appendChild(card);
+        });
+        dom.results.appendChild(frag);
+      }
+
+      dom.input.addEventListener('input', doSearch);
+      dom.modeAny.addEventListener('change', doSearch);
+      dom.clearBtn.addEventListener('click', () => { dom.input.value = ''; doSearch(); dom.input.focus(); });
+      // 结果区域禁止右键与选择，降低直接复制概率（非绝对防护）
+      dom.results.classList.add('no-select');
+      document.addEventListener('contextmenu', (e) => {
+        if (e.target && (e.target.closest && e.target.closest('.results'))) e.preventDefault();
+      });
+      doSearch();
+    });
+  </script>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="top-links">
+        <div class="social-links">
+          <a href="https://qun.qq.com/universal-share/share?ac=1&authKey=YtEGC6Kh0n52B2VBUOC81%2FLs9sETwWmCIETgpayl8im0wYpXaQKFRCL6p2%2FMkbHp&busi_data=eyJncm91cENvZGUiOiI0NzcyNDM3MDIiLCJ0b2tlbiI6IjZhcWRHR3lBODJBc3R6dDh3OElkNVYyRGFlS0NSOEVsdDVaVnA1WUUrVnc2RUpudFNPUUJyY0FNdnhjOXVhZ0UiLCJ1aW4iOiIyMDQyMzY4ODIifQ%3D%3D&data=8s4TYNh6Nlj-QT9O2BZBtOJh2w8qpXWkqUJzHa8oaMgFuXPxz10CCWBobHQOvlHePUekLUkz6IqEjiUdT-0Vhw&svctype=4&tempid=h5_group_info" target="_blank" class="social-link qq-group">
+            <svg class="social-icon" viewBox="0 0 1024 1024" fill="currentColor">
+              <path d="M824.8 613.2c-16-51.4-34.4-94.6-62.7-165.3C766.5 262.2 689.3 112 511.5 112 331.7 112 256.2 265.2 261 447.9c-28.4 70.8-46.7 113.7-62.7 165.3-34 109.5-23 154.8-14.6 155.8 18 2.2 70.1-82.4 70.1-82.4 0 49 25.2 112.9 79.8 159-26.4 8.1-85.7 29.9-71.6 53.8 11.4 19.3 196.2 12.3 249.5 6.3 53.3 6 238.1 13 249.5-6.3 14.1-23.8-45.3-45.7-71.6-53.8 54.6-46.2 79.8-110.1 79.8-159 0 0 52.1 84.6 70.1 82.4 8.5-1.1 19.5-46.4-14.5-155.8z" fill="currentColor"/>
+            </svg>
+            <span>加入QQ群反馈</span>
+          </a>
+          <a href="https://pd.qq.com/qqweb/qunpro/share?_wv=3&_wwv=128&appChannel=share&inviteCode=2oDofAX6HHH&attaContentID=9518e54ec3324a83af69b0a2a35ca33d&businessType=9&from=246610&biz=ka&mainSourceId=share&subSourceId=others&b=9" target="_blank" class="social-link qq-channel">
+            <svg class="social-icon" viewBox="0 0 1024 1024" fill="currentColor">
+              <path d="M630.125714 1001.033143l-78.774857-153.088H262.144l-24.868571 158.866286-155.794286-22.966858 21.284571-135.899428H0V694.857143h126.683429l59.830857-382.756572H0V159.012571h210.432L235.300571 0l155.794286 22.966857-21.284571 135.972572h389.705143L783.945143 0l155.794286 22.966857-20.918858 136.045714H1024v153.088h-128.731429L836.461714 694.857143H1024v153.088h-211.017143L785.92 1024l-155.794286-22.966857z m105.837715-689.005714H345.965714L285.988571 694.857143h265.289143l104.96 135.899428 79.725715-518.656z" fill="currentColor"/>
+            </svg>
+            <span>加入腾讯频道:南京工业大学反馈</span>
+          </a>
+        </div>
+
+      </div>
+      <h1>题库智能搜索</h1>
+      <p class="subtitle">南京工业大学学生纪律处分管理系统 · 输入关键词快速查找相关题目</p>
+      <div class="university-info">
+        <span class="university-tag">NJTECH</span>
+        <span class="university-tag">学生管理</span>
+        <span class="university-tag">纪律规范</span>
+      </div>
+      <div class="document-links">
+        <a href="https://share.weiyun.com/D24Pqyrt" target="_blank" class="document-link">
+          <svg class="document-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+          </svg>
+          <span>本科生管理条例</span>
+        </a>
+        <a href="https://share.weiyun.com/vD5TtlP7" target="_blank" class="document-link">
+          <svg class="document-icon" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2M18,20H6V4H13V9H18V20Z"/>
+          </svg>
+          <span>学生手册</span>
+        </a>
+      </div>
+
+    </div>
+
+    <div class="search-section">
+      <div class="search-wrap">
+        <div class="search-box">
+          <input id="q" class="search-input" placeholder="例如：严重警告 / 记过 / 留校察看 / 对 / 错 / 集会 / 作弊 / 旷课" />
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14Zm0 0l9 9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <button id="clear-btn" class="clear-btn">清空</button>
+      </div>
+
+      <div class="options">
+        <span class="chip">智能匹配</span>
+        <label class="switch"><input id="mode-any" type="checkbox" />任意词匹配（OR）</label>
+      </div>
+
+      <div class="stats">
+        <div class="stat">题目总数：<span id="count-all">-</span></div>
+        <div class="stat">匹配结果：<span id="count-hits">-</span></div>
+      </div>
+    </div>
+
+    <div class="results-section">
+      <div id="results" class="results" role="list"></div>
+    </div>
+
+    <div class="footer">
+      <div class="footer-content">
+        <div class="footer-logo">
+          <img src="https://ts1.tc.mm.bing.net/th/id/R-C.d0e0b9b5c29a6c1100351785e996d8d0?rik=9iqveUsJzsKwZg&riu=http%3a%2f%2foss.vismatrix.cn%2fuploads%2f20210701%2fFqqNDySIsqU01ZshVgISIHzbIuvH.png&ehk=mBMXGReh8k5HgSNZ%2fsIQsK%2f4AzelcDaupd3ZgPnU1MM%3d&risl=&pid=ImgRaw&r=0" alt="南京工业大学" class="footer-university-logo" />
+          <span>南京工业大学</span>
+        </div>
+        <div class="footer-text">题库仅供学习，还请认真学习校规 · 做遵纪守法的工大学子</div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
+
